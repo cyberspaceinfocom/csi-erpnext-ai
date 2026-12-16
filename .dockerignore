@@ -1,0 +1,8 @@
+*.bak*
+*.bak_*
+*.pyc
+.git/
+.patch_backups*
+.security_hardening_backup*
+__pycache__/
+venv/

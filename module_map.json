@@ -1,0 +1,1239 @@
+{
+  "version": "1.0.0",
+  "modules": [
+    {
+      "id": "client",
+      "title": "1. Add Client",
+      "icon": "\ud83d\udc64",
+      "doctype": "Customer",
+      "endpoint": "/api/clients/create",
+      "allowed_fields": [
+        "customer_name",
+        "contact_name",
+        "mobile_no",
+        "email_id",
+        "customer_type",
+        "customer_group",
+        "territory",
+        "gstin"
+      ],
+      "fields": [
+        {
+          "name": "customer_name",
+          "label": "Customer / Company Name *",
+          "type": "text",
+          "required": true,
+          "placeholder": "e.g. Archtech Automation"
+        },
+        {
+          "name": "contact_name",
+          "label": "Contact Name",
+          "type": "text",
+          "placeholder": "e.g. Rajesh Patel"
+        },
+        {
+          "name": "mobile_no",
+          "label": "Mobile No",
+          "type": "text",
+          "placeholder": "e.g. 9876543210"
+        },
+        {
+          "name": "email_id",
+          "label": "Email ID",
+          "type": "email",
+          "placeholder": "e.g. billing@client.com"
+        },
+        {
+          "name": "customer_type",
+          "label": "Customer Type",
+          "type": "select",
+          "default": "Company",
+          "options": [
+            "Company",
+            "Individual"
+          ]
+        },
+        {
+          "name": "customer_group",
+          "label": "Customer Group",
+          "type": "text",
+          "default": "Commercial"
+        },
+        {
+          "name": "territory",
+          "label": "Territory",
+          "type": "text",
+          "default": "India"
+        },
+        {
+          "name": "gstin",
+          "label": "GSTIN (Optional)",
+          "type": "text"
+        }
+      ],
+      "departments": [
+        "sales",
+        "accounts"
+      ]
+    },
+    {
+      "id": "invoice",
+      "title": "2. Trigger Invoice",
+      "icon": "\ud83e\uddfe",
+      "doctype": "Sales Invoice",
+      "endpoint": "/api/automation/trigger-invoice",
+      "allowed_fields": [
+        "client_name",
+        "amount",
+        "client_email",
+        "item_code",
+        "reference_id",
+        "description",
+        "create_invoice",
+        "download_pdf",
+        "send_email"
+      ],
+      "fields": [
+        {
+          "name": "client_name",
+          "label": "Client Name *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "label": "Amount *",
+          "type": "number",
+          "step": "0.01",
+          "required": true
+        },
+        {
+          "name": "client_email",
+          "label": "Client Email *",
+          "type": "email",
+          "required": true
+        },
+        {
+          "name": "item_code",
+          "label": "Item Code",
+          "type": "text",
+          "default": "SRV-IT-SUPPORT-AMC"
+        },
+        {
+          "name": "reference_id",
+          "label": "Reference ID (Optional)",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "label": "Description (Optional)",
+          "type": "text"
+        }
+      ],
+      "departments": [
+        "accounts"
+      ]
+    },
+    {
+      "id": "lead",
+      "title": "3. Add CRM Lead",
+      "icon": "\ud83c\udfaf",
+      "doctype": "Lead",
+      "endpoint": "/api/leads/create",
+      "allowed_fields": [
+        "lead_name",
+        "company_name",
+        "mobile_no",
+        "email_id",
+        "source",
+        "notes"
+      ],
+      "fields": [
+        {
+          "name": "lead_name",
+          "label": "Lead Name *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "company_name",
+          "label": "Company Name",
+          "type": "text"
+        },
+        {
+          "name": "mobile_no",
+          "label": "Mobile No",
+          "type": "text"
+        },
+        {
+          "name": "email_id",
+          "label": "Email ID",
+          "type": "email"
+        },
+        {
+          "name": "source",
+          "label": "Source",
+          "type": "select",
+          "default": "Walk In",
+          "options": [
+            "Walk In",
+            "Reference",
+            "Cold Calling",
+            "Website"
+          ]
+        },
+        {
+          "name": "notes",
+          "label": "Notes",
+          "type": "textarea",
+          "full": true
+        }
+      ],
+      "departments": [
+        "sales"
+      ]
+    },
+    {
+      "id": "quotation",
+      "title": "4. Create Quotation",
+      "icon": "\ud83d\udcc4",
+      "doctype": "Quotation",
+      "endpoint": "/api/quotations/create",
+      "allowed_fields": [
+        "party_name",
+        "item_code",
+        "qty",
+        "rate",
+        "valid_till"
+      ],
+      "fields": [
+        {
+          "name": "party_name",
+          "label": "Customer Name *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "item_code",
+          "label": "Item Code *",
+          "type": "text",
+          "default": "SRV-IT-SUPPORT-AMC",
+          "required": true
+        },
+        {
+          "name": "qty",
+          "label": "Qty *",
+          "type": "number",
+          "default": 1,
+          "required": true
+        },
+        {
+          "name": "rate",
+          "label": "Rate *",
+          "type": "number",
+          "step": "0.01",
+          "required": true
+        },
+        {
+          "name": "valid_till",
+          "label": "Valid Till",
+          "type": "date"
+        }
+      ],
+      "departments": [
+        "sales"
+      ]
+    },
+    {
+      "id": "payment",
+      "title": "5. Record Payment",
+      "icon": "\ud83d\udcb3",
+      "doctype": "Payment Entry",
+      "endpoint": "/api/payments/create",
+      "allowed_fields": [
+        "party",
+        "paid_amount",
+        "mode_of_payment",
+        "reference_no",
+        "reference_date"
+      ],
+      "fields": [
+        {
+          "name": "party",
+          "label": "Customer Name *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "paid_amount",
+          "label": "Paid Amount *",
+          "type": "number",
+          "step": "0.01",
+          "required": true
+        },
+        {
+          "name": "mode_of_payment",
+          "label": "Mode of Payment",
+          "type": "select",
+          "default": "Bank Draft",
+          "options": [
+            "Bank Draft",
+            "Cash",
+            "Cheque"
+          ]
+        },
+        {
+          "name": "reference_no",
+          "label": "Reference No *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "reference_date",
+          "label": "Reference Date *",
+          "type": "date",
+          "required": true
+        }
+      ],
+      "departments": [
+        "accounts"
+      ]
+    },
+    {
+      "id": "item",
+      "title": "6. Add Service / Item",
+      "icon": "\ud83d\udce6",
+      "doctype": "Item",
+      "endpoint": "/api/items/create",
+      "allowed_fields": [
+        "item_code",
+        "item_name",
+        "item_group",
+        "stock_uom",
+        "standard_rate",
+        "is_stock_item",
+        "gst_hsn_code"
+      ],
+      "fields": [
+        {
+          "name": "item_code",
+          "label": "Item Code *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "item_name",
+          "label": "Item Name *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "item_group",
+          "label": "Item Group",
+          "type": "text",
+          "default": "Services"
+        },
+        {
+          "name": "standard_rate",
+          "label": "Standard Rate",
+          "type": "number",
+          "step": "0.01",
+          "default": 0
+        },
+        {
+          "name": "gst_hsn_code",
+          "label": "HSN / SAC Code *",
+          "type": "text",
+          "default": "998314",
+          "required": true
+        }
+      ],
+      "departments": [
+        "accounts",
+        "support",
+        "warehouse"
+      ]
+    },
+    {
+      "id": "issue",
+      "title": "7. Log Support Ticket",
+      "icon": "\ud83d\udee0\ufe0f",
+      "doctype": "Issue",
+      "endpoint": "/api/issues/create",
+      "allowed_fields": [
+        "subject",
+        "customer",
+        "priority",
+        "description"
+      ],
+      "fields": [
+        {
+          "name": "customer",
+          "label": "Customer *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "priority",
+          "label": "Priority",
+          "type": "select",
+          "default": "Medium",
+          "options": [
+            "Medium",
+            "High",
+            "Low"
+          ]
+        },
+        {
+          "name": "subject",
+          "label": "Subject *",
+          "type": "text",
+          "required": true,
+          "full": true
+        },
+        {
+          "name": "description",
+          "label": "Description",
+          "type": "textarea",
+          "full": true
+        }
+      ],
+      "departments": [
+        "support"
+      ]
+    },
+    {
+      "id": "stock_entry",
+      "title": "Stock Entry",
+      "icon": "\ud83d\udce5",
+      "doctype": "Stock Entry",
+      "endpoint": "/api/modules/exec",
+      "departments": [
+        "warehouse"
+      ],
+      "allowed_fields": [
+        "stock_entry_type",
+        "item_code",
+        "qty",
+        "t_warehouse",
+        "s_warehouse",
+        "posting_date"
+      ],
+      "fields": [
+        {
+          "name": "stock_entry_type",
+          "label": "Entry Type *",
+          "type": "select",
+          "default": "Material Receipt",
+          "options": [
+            "Material Receipt",
+            "Material Issue",
+            "Material Transfer"
+          ]
+        },
+        {
+          "name": "item_code",
+          "label": "Item Code *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "qty",
+          "label": "Qty *",
+          "type": "number",
+          "step": "0.01",
+          "default": 1,
+          "required": true
+        },
+        {
+          "name": "t_warehouse",
+          "label": "Target Warehouse",
+          "type": "text"
+        },
+        {
+          "name": "s_warehouse",
+          "label": "Source Warehouse",
+          "type": "text"
+        },
+        {
+          "name": "posting_date",
+          "label": "Posting Date",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "id": "employee",
+      "title": "Add Employee",
+      "icon": "\ud83e\uddd1\u200d\ud83d\udcbc",
+      "doctype": "Employee",
+      "endpoint": "/api/modules/exec",
+      "departments": [
+        "hr"
+      ],
+      "allowed_fields": [
+        "first_name",
+        "last_name",
+        "gender",
+        "date_of_birth",
+        "date_of_joining",
+        "department",
+        "designation"
+      ],
+      "fields": [
+        {
+          "name": "first_name",
+          "label": "First Name *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "last_name",
+          "label": "Last Name",
+          "type": "text"
+        },
+        {
+          "name": "gender",
+          "label": "Gender *",
+          "type": "select",
+          "default": "Male",
+          "options": [
+            "Male",
+            "Female",
+            "Other"
+          ]
+        },
+        {
+          "name": "date_of_birth",
+          "label": "Date of Birth *",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "date_of_joining",
+          "label": "Date of Joining *",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "department",
+          "label": "Department",
+          "type": "text"
+        },
+        {
+          "name": "designation",
+          "label": "Designation",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "attendance",
+      "title": "Mark Attendance",
+      "icon": "\ud83d\udd52",
+      "doctype": "Attendance",
+      "endpoint": "/api/modules/exec",
+      "departments": [
+        "hr"
+      ],
+      "allowed_fields": [
+        "employee",
+        "attendance_date",
+        "status"
+      ],
+      "fields": [
+        {
+          "name": "employee",
+          "label": "Employee ID *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "attendance_date",
+          "label": "Attendance Date *",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "status",
+          "label": "Status *",
+          "type": "select",
+          "default": "Present",
+          "options": [
+            "Present",
+            "Absent",
+            "Half Day",
+            "On Leave"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "supplier",
+      "title": "Add Supplier",
+      "icon": "\ud83d\ude9a",
+      "doctype": "Supplier",
+      "endpoint": "/api/modules/exec",
+      "departments": [
+        "purchase"
+      ],
+      "allowed_fields": [
+        "supplier_name",
+        "supplier_group",
+        "country",
+        "mobile_no",
+        "email_id"
+      ],
+      "fields": [
+        {
+          "name": "supplier_name",
+          "label": "Supplier Name *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "supplier_group",
+          "label": "Supplier Group",
+          "type": "text",
+          "default": "All Supplier Groups"
+        },
+        {
+          "name": "country",
+          "label": "Country",
+          "type": "text",
+          "default": "India"
+        },
+        {
+          "name": "mobile_no",
+          "label": "Mobile",
+          "type": "text"
+        },
+        {
+          "name": "email_id",
+          "label": "Email",
+          "type": "email"
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "title": "Add Project",
+      "icon": "\ud83d\udcc1",
+      "doctype": "Project",
+      "endpoint": "/api/modules/exec",
+      "departments": [
+        "projects"
+      ],
+      "allowed_fields": [
+        "project_name",
+        "status",
+        "expected_start_date",
+        "expected_end_date",
+        "customer",
+        "notes"
+      ],
+      "fields": [
+        {
+          "name": "project_name",
+          "label": "Project Name *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "status",
+          "label": "Status",
+          "type": "select",
+          "default": "Open",
+          "options": [
+            "Open",
+            "Completed",
+            "Cancelled"
+          ]
+        },
+        {
+          "name": "expected_start_date",
+          "label": "Start Date",
+          "type": "date"
+        },
+        {
+          "name": "expected_end_date",
+          "label": "End Date",
+          "type": "date"
+        },
+        {
+          "name": "customer",
+          "label": "Customer",
+          "type": "text"
+        },
+        {
+          "name": "notes",
+          "label": "Notes",
+          "type": "textarea"
+        }
+      ]
+    },
+    {
+      "id": "task",
+      "title": "Add Task",
+      "icon": "\ud83d\udccc",
+      "doctype": "Task",
+      "endpoint": "/api/modules/exec",
+      "departments": [
+        "projects"
+      ],
+      "allowed_fields": [
+        "subject",
+        "project",
+        "status",
+        "priority",
+        "exp_start_date",
+        "exp_end_date",
+        "description"
+      ],
+      "fields": [
+        {
+          "name": "subject",
+          "label": "Task Subject *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "project",
+          "label": "Project",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "label": "Status",
+          "type": "select",
+          "default": "Open",
+          "options": [
+            "Open",
+            "Working",
+            "Pending Review",
+            "Overdue",
+            "Template",
+            "Completed",
+            "Cancelled"
+          ]
+        },
+        {
+          "name": "priority",
+          "label": "Priority",
+          "type": "select",
+          "default": "Medium",
+          "options": [
+            "Low",
+            "Medium",
+            "High",
+            "Urgent"
+          ]
+        },
+        {
+          "name": "exp_start_date",
+          "label": "Start Date",
+          "type": "date"
+        },
+        {
+          "name": "exp_end_date",
+          "label": "End Date",
+          "type": "date"
+        },
+        {
+          "name": "description",
+          "label": "Description",
+          "type": "textarea"
+        }
+      ]
+    },
+    {
+      "id": "leave_app",
+      "title": "Leave Application",
+      "icon": "\ud83d\uddd3\ufe0f",
+      "doctype": "Leave Application",
+      "endpoint": "/api/modules/exec",
+      "departments": [
+        "hr"
+      ],
+      "allowed_fields": [
+        "employee",
+        "leave_type",
+        "from_date",
+        "to_date",
+        "description"
+      ],
+      "fields": [
+        {
+          "name": "employee",
+          "label": "Employee ID *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "leave_type",
+          "label": "Leave Type *",
+          "type": "text",
+          "default": "Casual Leave",
+          "required": true
+        },
+        {
+          "name": "from_date",
+          "label": "From Date *",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "to_date",
+          "label": "To Date *",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "description",
+          "label": "Reason",
+          "type": "textarea"
+        }
+      ]
+    },
+    {
+      "id": "asset",
+      "title": "Add Asset",
+      "icon": "\ud83d\udcbb",
+      "doctype": "Asset",
+      "endpoint": "/api/modules/exec",
+      "departments": [
+        "assets"
+      ],
+      "allowed_fields": [
+        "asset_name",
+        "item_code",
+        "asset_owner",
+        "location",
+        "gross_purchase_amount",
+        "available_for_use_date"
+      ],
+      "fields": [
+        {
+          "name": "asset_name",
+          "label": "Asset Name *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "item_code",
+          "label": "Asset Item Code *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "asset_owner",
+          "label": "Asset Owner",
+          "type": "select",
+          "default": "Company",
+          "options": [
+            "Company",
+            "Supplier",
+            "Customer"
+          ]
+        },
+        {
+          "name": "location",
+          "label": "Location",
+          "type": "text"
+        },
+        {
+          "name": "gross_purchase_amount",
+          "label": "Purchase Amount",
+          "type": "number",
+          "step": "0.01"
+        },
+        {
+          "name": "available_for_use_date",
+          "label": "Available From",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "id": "quality_goal",
+      "title": "Quality Goal",
+      "icon": "\ud83c\udfaf",
+      "doctype": "Quality Goal",
+      "endpoint": "/api/modules/exec",
+      "departments": [
+        "quality"
+      ],
+      "allowed_fields": [
+        "goal",
+        "date"
+      ],
+      "fields": [
+        {
+          "name": "goal",
+          "label": "Quality Goal *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "date",
+          "label": "Target Date",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "id": "bom",
+      "title": "Add BOM",
+      "icon": "\ud83e\udde9",
+      "doctype": "BOM",
+      "endpoint": "/api/modules/exec",
+      "departments": [
+        "manufacturing"
+      ],
+      "allowed_fields": [
+        "item",
+        "quantity"
+      ],
+      "fields": [
+        {
+          "name": "item",
+          "label": "Finished Item Code *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "label": "BOM Quantity *",
+          "type": "number",
+          "step": "0.01",
+          "default": 1,
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "sales_order",
+      "title": "Create Sales Order",
+      "icon": "\ud83e\uddfe",
+      "doctype": "Sales Order",
+      "endpoint": "/api/modules/exec",
+      "departments": [
+        "sales"
+      ],
+      "allowed_fields": [
+        "customer",
+        "transaction_date",
+        "delivery_date",
+        "item_code",
+        "qty",
+        "rate"
+      ],
+      "fields": [
+        {
+          "name": "customer",
+          "label": "Customer *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "transaction_date",
+          "label": "Order Date",
+          "type": "date"
+        },
+        {
+          "name": "delivery_date",
+          "label": "Delivery Date *",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "item_code",
+          "label": "Item Code *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "qty",
+          "label": "Qty *",
+          "type": "number",
+          "step": "0.01",
+          "default": 1,
+          "required": true
+        },
+        {
+          "name": "rate",
+          "label": "Rate",
+          "type": "number",
+          "step": "0.01"
+        }
+      ]
+    },
+    {
+      "id": "purchase_order",
+      "title": "Create Purchase Order",
+      "icon": "\ud83d\udecd\ufe0f",
+      "doctype": "Purchase Order",
+      "endpoint": "/api/modules/exec",
+      "departments": [
+        "purchase"
+      ],
+      "allowed_fields": [
+        "supplier",
+        "transaction_date",
+        "schedule_date",
+        "item_code",
+        "qty",
+        "rate"
+      ],
+      "fields": [
+        {
+          "name": "supplier",
+          "label": "Supplier *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "transaction_date",
+          "label": "Order Date",
+          "type": "date"
+        },
+        {
+          "name": "schedule_date",
+          "label": "Required By *",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "item_code",
+          "label": "Item Code *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "qty",
+          "label": "Qty *",
+          "type": "number",
+          "step": "0.01",
+          "default": 1,
+          "required": true
+        },
+        {
+          "name": "rate",
+          "label": "Rate",
+          "type": "number",
+          "step": "0.01"
+        }
+      ]
+    },
+    {
+      "id": "purchase_invoice",
+      "title": "Add Purchase Invoice",
+      "icon": "\ud83d\udcc4",
+      "doctype": "Purchase Invoice",
+      "endpoint": "/api/modules/exec",
+      "departments": [
+        "accounts",
+        "purchase"
+      ],
+      "allowed_fields": [
+        "supplier",
+        "posting_date",
+        "bill_no",
+        "bill_date",
+        "item_code",
+        "qty",
+        "rate"
+      ],
+      "fields": [
+        {
+          "name": "supplier",
+          "label": "Supplier *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "posting_date",
+          "label": "Posting Date",
+          "type": "date"
+        },
+        {
+          "name": "bill_no",
+          "label": "Supplier Invoice No",
+          "type": "text"
+        },
+        {
+          "name": "bill_date",
+          "label": "Supplier Invoice Date",
+          "type": "date"
+        },
+        {
+          "name": "item_code",
+          "label": "Item Code *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "qty",
+          "label": "Qty *",
+          "type": "number",
+          "step": "0.01",
+          "default": 1,
+          "required": true
+        },
+        {
+          "name": "rate",
+          "label": "Rate",
+          "type": "number",
+          "step": "0.01"
+        }
+      ]
+    },
+    {
+      "id": "delivery_note",
+      "title": "Create Delivery Note",
+      "icon": "\ud83d\ude9a",
+      "doctype": "Delivery Note",
+      "endpoint": "/api/modules/exec",
+      "departments": [
+        "warehouse",
+        "sales"
+      ],
+      "allowed_fields": [
+        "customer",
+        "posting_date",
+        "item_code",
+        "qty",
+        "rate",
+        "warehouse"
+      ],
+      "fields": [
+        {
+          "name": "customer",
+          "label": "Customer *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "posting_date",
+          "label": "Posting Date",
+          "type": "date"
+        },
+        {
+          "name": "item_code",
+          "label": "Item Code *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "qty",
+          "label": "Qty *",
+          "type": "number",
+          "step": "0.01",
+          "default": 1,
+          "required": true
+        },
+        {
+          "name": "rate",
+          "label": "Rate",
+          "type": "number",
+          "step": "0.01"
+        },
+        {
+          "name": "warehouse",
+          "label": "Warehouse",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "journal_entry",
+      "title": "Create Journal Entry",
+      "icon": "\ud83d\udcd2",
+      "doctype": "Journal Entry",
+      "endpoint": "/api/modules/exec",
+      "departments": [
+        "accounts"
+      ],
+      "allowed_fields": [
+        "posting_date",
+        "debit_account",
+        "credit_account",
+        "amount",
+        "user_remark"
+      ],
+      "fields": [
+        {
+          "name": "posting_date",
+          "label": "Posting Date",
+          "type": "date"
+        },
+        {
+          "name": "debit_account",
+          "label": "Debit Account *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "credit_account",
+          "label": "Credit Account *",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "label": "Amount *",
+          "type": "number",
+          "step": "0.01",
+          "required": true
+        },
+        {
+          "name": "user_remark",
+          "label": "Remarks",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "departments": {
+    "sales": {
+      "title": "Sales & CRM Portal",
+      "icon": "\ud83d\udcc8"
+    },
+    "accounts": {
+      "title": "Accounts & Billing Portal",
+      "icon": "\ud83d\udcb0"
+    },
+    "support": {
+      "title": "Support & Operations Portal",
+      "icon": "\ud83d\udee0\ufe0f"
+    },
+    "warehouse": {
+      "title": "Warehouse & Stock Portal",
+      "icon": "\ud83d\udce6"
+    },
+    "hr": {
+      "title": "HR & Attendance Portal",
+      "icon": "\ud83d\udc65"
+    },
+    "purchase": {
+      "title": "Purchase & Procurement Portal",
+      "icon": "\ud83d\uded2"
+    },
+    "projects": {
+      "title": "Projects & Delivery Portal",
+      "icon": "\ud83d\udccb"
+    },
+    "manufacturing": {
+      "title": "Manufacturing & BOM Portal",
+      "icon": "\ud83c\udfed"
+    },
+    "assets": {
+      "title": "Assets Management Portal",
+      "icon": "\ud83d\udda5\ufe0f"
+    },
+    "quality": {
+      "title": "Quality Assurance Portal",
+      "icon": "\u2705"
+    }
+  }
+}

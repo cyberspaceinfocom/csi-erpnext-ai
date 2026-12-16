@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Space Infocom — AI Agent &amp; RAG Console</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #e2e8f0; padding: 20px; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .header { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px 20px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .header h1 { margin: 0; font-size: 20px; color: #f8fafc; }
+    .header p { margin: 4px 0 0; font-size: 12px; color: #94a3b8; }
+    .nav-btn { background: #0f172a; color: #38bdf8; border: 1px solid #334155; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600; }
+    .nav-btn:hover { border-color: #38bdf8; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; margin-bottom: 14px; }
+    .token-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+    input[type="text"], input[type="password"], textarea { width: 100%; padding: 10px 12px; background: #0f172a; border: 1px solid #334155; border-radius: 6px; color: #f8fafc; font-size: 14px; }
+    .btn { background: #0284c7; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: #0369a1; }
+    .btn-sec { background: #334155; color: #f8fafc; }
+    .btn-sec:hover { background: #475569; }
+    .btn-rag { background: #059669; }
+    .btn-rag:hover { background: #047857; }
+    .btn-dl { background: #7c3aed; padding: 5px 10px; font-size: 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .chip { background: #0f172a; border: 1px solid #334155; color: #cbd5e1; padding: 6px 10px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+    .chip:hover { border-color: #38bdf8; color: #38bdf8; }
+    .pills { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #94a3b8; }
+    .pill { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 5px 10px; }
+    .out-box { background: #090d16; border: 1px solid #1e293b; padding: 12px; border-radius: 6px; font-family: monospace; font-size: 12.5px; color: #38bdf8; white-space: pre-wrap; max-height: 360px; overflow-y: auto; }
+    .job-item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 12.5px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .st-completed { background: #064e3b; color: #6ee7b7; }
+    .st-running { background: #1e3a8a; color: #93c5fd; }
+    .st-pending { background: #78350f; color: #fcd34d; }
+    .st-failed { background: #7f1d1d; color: #fca5a5; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>Cyber Space Infocom — AI Agent &amp; RAG Console</h1>
+      <p>Zero-Bloat Hybrid Backend • Tier-1 Deterministic / Tier-2 Cloud / Tier-3 Ollama • Obsidian RAG • MCP</p>
+    </div>
+    <a class="nav-btn" href="/jarvis">📋 ERP Data Entry (/jarvis)</a>
+  </div>
+
+  <div class="token-bar">
+    <input id="csiExecTokenInput" type="password" placeholder="Required X-API-Key (shared with /jarvis)" autocomplete="off" style="flex:1;min-width:220px;" />
+    <button class="btn btn-sec" type="button" onclick="saveExecToken()">Save Key</button>
+    <button class="btn btn-sec" type="button" onclick="clearExecToken()">Clear</button>
+    <span id="csiTokenStatus" style="font-size:12px;"></span>
+  </div>
+
+  <div class="card">
+    <div id="sysPills" class="pills">
+      <span class="pill">Loading system telemetry...</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <textarea id="cmdInput" rows="3" placeholder="Task likho (English ya Hinglish)... e.g. 'https://example.com scrap karo aur excel me export karo' OR 'Obsidian me example.com ke contacts batao'"></textarea>
+    <div class="row">
+      <button class="btn" type="button" onclick="sendCommand(true, false)">⚡ Run in Background (Queue)</button>
+      <button class="btn btn-sec" type="button" onclick="sendCommand(false, false)">▶ Run Immediately</button>
+      <button class="btn btn-rag" type="button" onclick="askRag()">🧠 Ask Obsidian RAG</button>
+      <button class="btn btn-sec" type="button" onclick="sendCommand(false, true)">👁 Dry-Run Plan</button>
+    </div>
+    <div class="presets">
+      <button class="chip" onclick="runPreset('unread email auto process karke erp lead aur obsidian me sync karo', false)">📬 Auto-Process Mail + ERP Leads</button>
+      <button class="chip" onclick="runPreset('erp summary dikhao', false)">📊 ERP Summary</button>
+      <button class="chip" onclick="runPreset('list research projects', false)">🌐 List Scraped Sites</button>
+      <button class="chip" onclick="runPreset('obsidian rag reindex karo', false)">🔄 Reindex Obsidian RAG</button>
+      <button class="chip" onclick="runPreset('supervisor watchdog check', false)">🛡️ Supervisor Health Check</button>
+      <button class="chip" onclick="document.getElementById('cmdInput').value='invoice banao customer: Archtech Automation item: IT-AMC-MONTHLY rate: 5000';document.getElementById('cmdInput').focus()">🧾 Draft Invoice Template</button>
+      <button class="chip" onclick="refreshAll()">♻ Refresh Status &amp; Jobs</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:14px;">Live Output</strong>
+      <span id="dlWrap"></span>
+    </div>
+    <div id="outputBox" class="out-box">Ready.</div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:14px;">Background Job Queue</strong>
+      <span id="pollState" style="font-size:11px;color:#94a3b8;">Idle</span>
+    </div>
+    <div id="jobsWrap" style="margin-top:8px;">No jobs loaded yet.</div>
+  </div>
+</div>
+
+<script>
+  const EXEC_TOKEN_STORAGE_KEY = 'csi_module_exec_token';
+  let pollTimer = null;
+
+  (function captureUrlKey() {
+    try {
+      const url = new URL(window.location.href);
+      const qKey = (url.searchParams.get('key') || url.searchParams.get('token') || '').trim();
+      const hashMatch = (url.hash || '').match(/(?:key|token)=([^&]+)/i);
+      const hKey = hashMatch ? decodeURIComponent(hashMatch[1]).trim() : '';
+      const captured = qKey || hKey;
+      if (captured) {
+        localStorage.setItem(EXEC_TOKEN_STORAGE_KEY, captured);
+        url.searchParams.delete('key');
+        url.searchParams.delete('token');
+        url.hash = '';
+        window.history.replaceState({}, document.title, url.pathname + url.search);
+      }
+    } catch (_) {}
+  })();
+
+  function getExecToken() {
+    return (localStorage.getItem(EXEC_TOKEN_STORAGE_KEY) || '').trim();
+  }
+
+  function authHeaders(extra = {}) {
+    const tok = getExecToken();
+    return tok ? { ...extra, 'X-API-Key': tok } : { ...extra };
+  }
+
+  function refreshTokenUi() {
+    const inp = document.getElementById('csiExecTokenInput');
+    const st = document.getElementById('csiTokenStatus');
+    const tok = getExecToken();
+    if (inp && document.activeElement !== inp) inp.value = tok;
+    if (st) {
+      st.textContent = tok ? '✓ X-API-Key active' : '⚠ Enter X-API-Key & Save';
+      st.style.color = tok ? '#4ade80' : '#fbbf24';
+    }
+  }
+
+  function saveExecToken() {
+    const val = (document.getElementById('csiExecTokenInput')?.value || '').trim();
+    if (val) localStorage.setItem(EXEC_TOKEN_STORAGE_KEY, val);
+    else localStorage.removeItem(EXEC_TOKEN_STORAGE_KEY);
+    refreshTokenUi();
+    refreshAll();
+  }
+
+  function clearExecToken() {
+    localStorage.removeItem(EXEC_TOKEN_STORAGE_KEY);
+    const inp = document.getElementById('csiExecTokenInput');
+    if (inp) inp.value = '';
+    refreshTokenUi();
+  }
+
+  function findExcelFilename(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    if (typeof obj.excel_path === 'string' && obj.excel_path.endsWith('.xlsx')) {
+      return obj.excel_path.split('/').pop();
+    }
+    if (obj.excel && typeof obj.excel.excel_path === 'string') {
+      return obj.excel.excel_path.split('/').pop();
+    }
+    if (obj.result) return findExcelFilename(obj.result);
+    return null;
+  }
+
+  async function downloadExcel(filename) {
+    try {
+      const res = await fetch('/api/research/download/' + encodeURIComponent(filename), {
+        headers: authHeaders()
+      });
+      if (!res.ok) {
+        alert('Download failed: HTTP ' + res.status);
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      alert('Download error: ' + err.message);
+    }
+  }
+
+  function showOutput(data) {
+    document.getElementById('outputBox').textContent =
+      typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    const dlWrap = document.getElementById('dlWrap');
+    const fname = findExcelFilename(data);
+    if (fname) {
+      dlWrap.innerHTML = `<button class="btn btn-dl" onclick="downloadExcel('${fname.replace(/'/g, '')}')">⬇ Download ${fname}</button>`;
+    } else {
+      dlWrap.innerHTML = '';
+    }
+  }
+
+  async function apiFetch(url, opts = {}) {
+    const res = await fetch(url, {
+      ...opts,
+      headers: authHeaders(opts.headers || {})
+    });
+    const text = await res.text();
+    let json = text;
+    try { json = JSON.parse(text); } catch (_) {}
+    return { ok: res.ok, status: res.status, data: json };
+  }
+
+  async function sendCommand(asyncJob, dryRun) {
+    const cmd = (document.getElementById('cmdInput').value || '').trim();
+    if (!cmd) return;
+    showOutput('Processing...');
+    const res = await apiFetch('/api/agent/command', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ command: cmd, async_job: asyncJob, dry_run: dryRun })
+    });
+    showOutput(res.data);
+    refreshAll();
+  }
+
+  async function askRag() {
+    const q = (document.getElementById('cmdInput').value || '').trim();
+    if (!q) return;
+    showOutput('Searching Obsidian RAG...');
+    const res = await apiFetch('/api/rag/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q, limit: 5 })
+    });
+    showOutput(res.data);
+  }
+
+  function runPreset(cmd, asyncJob) {
+    document.getElementById('cmdInput').value = cmd;
+    sendCommand(asyncJob, false);
+  }
+
+  async function refreshStatus() {
+    const res = await apiFetch('/api/agent/status');
+    const el = document.getElementById('sysPills');
+    if (!res.ok) {
+      el.innerHTML = `<span class="pill" style="color:#fca5a5;">Auth/Status Error (${res.status}) — Save X-API-Key</span>`;
+      return;
+    }
+    const r = res.data.resources || {};
+    const q = (res.data.queue || {}).counts || {};
+    const llm = res.data.llm_tiers || {};
+    const ol = llm.tier3_ollama || {};
+    const rag = res.data.rag || {};
+    el.innerHTML = `
+      <span class="pill">RAM Free: <b>${r.mem_available_mb || '?'} MB</b></span>
+      <span class="pill">zram: <b>${r.zram_active ? 'ON' : 'OFF'}</b></span>
+      <span class="pill">Load 1m: <b>${r.load_1m ?? '?'}</b></span>
+      <span class="pill">Ollama: <b style="color:${ol.status === 'online' ? '#4ade80' : '#fbbf24'}">${ol.status || '?'}</b> (${ol.configured_model || ''})</span>
+      <span class="pill">RAG Docs: <b>${rag.total_docs ?? '?'}</b> (${rag.total_chunks ?? 0} chunks)</span>
+      <span class="pill">Queue: <b>${q.pending || 0} pending / ${q.completed || 0} done</b></span>
+    `;
+  }
+
+  async function refreshJobs() {
+    const res = await apiFetch('/api/agent/jobs?limit=10');
+    const wrap = document.getElementById('jobsWrap');
+    if (!res.ok) {
+      wrap.textContent = 'Unable to load jobs (HTTP ' + res.status + ').';
+      return;
+    }
+    const jobs = res.data.jobs || [];
+    if (!jobs.length) {
+      wrap.textContent = 'No background jobs yet.';
+      schedulePoll(false);
+      return;
+    }
+    const hasActive = jobs.some(j => j.status === 'pending' || j.status === 'running');
+    schedulePoll(hasActive);
+    wrap.innerHTML = jobs.map(j => {
+      const fname = findExcelFilename(j.result);
+      const dl = fname ? ` <button class="btn btn-dl" onclick="downloadExcel('${fname.replace(/'/g, '')}')">⬇ ${fname}</button>` : '';
+      return `
+        <div class="job-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span><span class="badge st-${j.status}">${j.status}</span> <b>${j.action}</b> <code>${j.job_id}</code></span>
+            <span>${dl} <button class="btn btn-sec" style="padding:3px 8px;font-size:11px;" onclick='showOutput(${JSON.stringify(j).replace(/'/g, "&#39;")})'>Inspect</button></span>
+          </div>
+          <div style="color:#94a3b8;margin-top:4px;">${(j.command_text || JSON.stringify(j.params || {})).slice(0, 140)}</div>
+          ${j.error ? `<div style="color:#fca5a5;margin-top:4px;">Error: ${j.error}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function schedulePoll(active) {
+    document.getElementById('pollState').textContent = active ? 'Auto-refreshing (3s)...' : 'Idle';
+    if (active && !pollTimer) {
+      pollTimer = setInterval(refreshAll, 3000);
+    } else if (!active && pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  function refreshAll() {
+    refreshStatus();
+    refreshJobs();
+  }
+
+  async function initAuthMode() {
+    try {
+      const r = await fetch('/api/auth/mode');
+      const d = await r.json();
+      if (d && d.lan_auto_auth) {
+        const bar = document.querySelector('.token-bar');
+        if (bar) bar.style.display = 'none';
+        refreshAll();
+        return;
+      }
+    } catch (_) {}
+    refreshTokenUi();
+    refreshAll();
+  }
+  initAuthMode();
+</script>
+</body>
+</html>

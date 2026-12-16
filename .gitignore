@@ -1,0 +1,30 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime databases & user data
+*.db
+*.db-shm
+*.db-wal
+data/
+invoices/
+test_invoices/
+exports/
+assets/
+obsidian_vault/
+obsidian_leads/
+memory/
+
+# Python / OS / Backups
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.backup*/
+.patch_backups*/
+.security_hardening_backup*/
+.DS_Store
+*.log

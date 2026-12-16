@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Space Infocom — ERPNext Mapped Portal</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #e2e8f0; padding: 24px; }
+    .container { max-width: 940px; margin: 0 auto; }
+    .header { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .header h1 { margin: 0; font-size: 20px; color: #f8fafc; }
+    .header p { margin: 4px 0 0; font-size: 13px; color: #94a3b8; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .mod-btn { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 22px; text-align: left; cursor: pointer; color: #f8fafc; display: block; width: 100%; }
+    .mod-btn:hover { border-color: #0ea5e9; background: #172554; }
+    .mod-btn .icon { font-size: 22px; display: inline-block; margin-bottom: 6px; }
+    .mod-btn .title { font-size: 17px; font-weight: 700; margin: 4px 0; }
+    .mod-btn .desc { font-size: 12px; color: #94a3b8; font-family: monospace; }
+    .page { display: none; background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 24px; }
+    .page.active { display: block; }
+    .back-btn { background: #334155; color: #f8fafc; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    h2 { margin: 0 0 18px; font-size: 18px; color: #38bdf8; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; background: #0f172a; border: 1px solid #334155; border-radius: 6px; color: #f8fafc; font-size: 14px; }
+    .submit-btn { margin-top: 18px; background: #0284c7; color: #fff; border: none; padding: 12px 22px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .status-box { margin-top: 16px; background: #090d16; border: 1px solid #1e293b; padding: 12px; border-radius: 6px; font-family: monospace; font-size: 13px; color: #38bdf8; white-space: pre-wrap; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>Cyber Space Infocom — Mapped ERPNext Portal</h1>
+      <p id="mapMeta">Loading module map...</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <a href="/ai" style="background:#0f172a;color:#38bdf8;border:1px solid #334155;padding:9px 14px;border-radius:6px;text-decoration:none;font-size:13px;font-weight:600;">🤖 AI Agent (/ai)</a>
+      <button id="topBackBtn" class="back-btn" style="display:none;" onclick="openMenu()">← All Modules</button>
+    </div>
+  </div>
+  <div id="csiTokenBar" style="display:flex;gap:8px;align-items:center;margin:8px 0 14px;flex-wrap:wrap;">
+    <input id="csiExecTokenInput" type="password" placeholder="Required X-API-Key (saved once in browser)" autocomplete="off"
+      style="flex:1;min-width:220px;padding:6px 10px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:13px;" />
+    <button type="button" onclick="saveExecToken()"
+      style="padding:6px 12px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#f8fafc;cursor:pointer;font-size:13px;">Save Key</button>
+    <button type="button" onclick="clearExecToken()"
+      style="padding:6px 12px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#94a3b8;cursor:pointer;font-size:13px;">Clear</button>
+    <span id="csiTokenStatus" style="font-size:12px;color:#94a3b8;"></span>
+  </div>
+  <div id="menuView" class="menu-grid"></div>
+  <div id="pagesWrap"></div>
+</div>
+<script>
+  let MODULES = [];
+  const ACTIVE_DEPT = (window.location.pathname.match(/^\/dept\/([a-z0-9_-]+)/i) || [])[1]?.toLowerCase() || null;
+  const EXEC_TOKEN_STORAGE_KEY = 'csi_module_exec_token';
+  let LAN_AUTO_AUTH = false;
+
+  // Auto-save one-click setup link (?key=... or ?token=... or #key=...) and scrub from URL bar
+  (function captureUrlKey() {
+    try {
+      const url = new URL(window.location.href);
+      const qKey = (url.searchParams.get('key') || url.searchParams.get('token') || '').trim();
+      const hashMatch = (url.hash || '').match(/(?:key|token)=([^&]+)/i);
+      const hKey = hashMatch ? decodeURIComponent(hashMatch[1]).trim() : '';
+      const captured = qKey || hKey;
+      if (captured) {
+        localStorage.setItem(EXEC_TOKEN_STORAGE_KEY, captured);
+        url.searchParams.delete('key');
+        url.searchParams.delete('token');
+        url.hash = '';
+        window.history.replaceState({}, document.title, url.pathname + url.search);
+      }
+    } catch (_) {}
+  })();
+
+  function renderField(f) {
+    const req = f.required ? 'required' : '';
+    const ph = f.placeholder ? `placeholder="${f.placeholder}"` : '';
+    const val = f.default !== undefined ? `value="${f.default}"` : '';
+    const step = f.step ? `step="${f.step}"` : '';
+    const cls = f.full ? 'class="full"' : '';
+    if (f.type === 'select') {
+      const opts = (f.options || []).map(o => `<option value="${o}" ${o === f.default ? 'selected' : ''}>${o}</option>`).join('');
+      return `<div ${cls}><label>${f.label}</label><select name="${f.name}" ${req}>${opts}</select></div>`;
+    }
+    if (f.type === 'textarea') {
+      return `<div ${cls}><label>${f.label}</label><textarea name="${f.name}" rows="2" ${req} ${ph}>${f.default || ''}</textarea></div>`;
+    }
+    return `<div ${cls}><label>${f.label}</label><input name="${f.name}" type="${f.type || 'text'}" ${step} ${req} ${ph} ${val} /></div>`;
+  }
+
+  async function initPortal() {
+    const res = await fetch('/api/modules/map');
+    const cfg = await res.json();
+    const allMods = cfg.modules || [];
+    MODULES = ACTIVE_DEPT ? allMods.filter(m => (m.departments || []).includes(ACTIVE_DEPT)) : allMods;
+    const deptInfo = ACTIVE_DEPT && cfg.departments && cfg.departments[ACTIVE_DEPT];
+    if (deptInfo) document.querySelector('.header h1').textContent = `${deptInfo.icon || ""} Cyber Space Infocom — ${deptInfo.title}`;
+    document.getElementById('mapMeta').textContent = `${ACTIVE_DEPT ? "Department: " + ACTIVE_DEPT.toUpperCase() + " • " : "Master View • "}${MODULES.length} mapped modules`;
+    const menu = document.getElementById('menuView');
+    const wrap = document.getElementById('pagesWrap');
+    menu.innerHTML = MODULES.map(m => `
+      <button class="mod-btn" onclick="openPage('${m.id}')">
+        <span class="icon">${m.icon || '⚡'}</span>
+        <div class="title">${m.title}</div>
+        <div class="desc">DocType: ${m.doctype}</div>
+      </button>
+    `).join('');
+    wrap.innerHTML = MODULES.map(m => `
+      <div id="page-${m.id}" class="page">
+        <h2>${m.icon || '⚡'} ${m.title} (${m.doctype})</h2>
+        <form onsubmit="submitMapped(event, '${m.id}')">
+          <div class="form-grid">${(m.fields || []).map(renderField).join('')}</div>
+          <button class="submit-btn" type="submit">Submit to ERPNext</button>
+        </form>
+        <div id="status-${m.id}" class="status-box">Ready.</div>
+      </div>
+    `).join('');
+  }
+
+  function openPage(id) {
+    document.getElementById('menuView').style.display = 'none';
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.getElementById('topBackBtn').style.display = 'inline-block';
+  }
+
+  function openMenu() {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('menuView').style.display = 'grid';
+    document.getElementById('topBackBtn').style.display = 'none';
+  }
+
+  function getExecToken() {
+    return (localStorage.getItem(EXEC_TOKEN_STORAGE_KEY) || '').trim();
+  }
+
+  function refreshTokenUi() {
+    const inp = document.getElementById('csiExecTokenInput');
+    const st = document.getElementById('csiTokenStatus');
+    const tok = getExecToken();
+    if (inp && document.activeElement !== inp) inp.value = tok;
+    if (st) {
+      st.textContent = tok ? '✓ X-API-Key active in browser' : '⚠ Enter X-API-Key & click Save Key';
+      st.style.color = tok ? '#4ade80' : '#fbbf24';
+    }
+  }
+
+  function saveExecToken() {
+    const inp = document.getElementById('csiExecTokenInput');
+    const val = (inp ? inp.value : '').trim();
+    if (val) localStorage.setItem(EXEC_TOKEN_STORAGE_KEY, val);
+    else localStorage.removeItem(EXEC_TOKEN_STORAGE_KEY);
+    refreshTokenUi();
+  }
+
+  function clearExecToken() {
+    localStorage.removeItem(EXEC_TOKEN_STORAGE_KEY);
+    const inp = document.getElementById('csiExecTokenInput');
+    if (inp) inp.value = '';
+    refreshTokenUi();
+  }
+
+  async function submitMapped(e, modId) {
+    e.preventDefault();
+    const box = document.getElementById('status-' + modId);
+    const execToken = getExecToken();
+    if (!LAN_AUTO_AUTH && !execToken) {
+      box.textContent = 'ERROR: X-API-Key missing. Paste the token in the top bar and click Save Key.';
+      document.getElementById('csiExecTokenInput')?.focus();
+      return;
+    }
+    box.textContent = 'Processing...';
+    const data = Object.fromEntries(new FormData(e.target).entries());
+    const headers = { 'Content-Type': 'application/json' };
+    if (execToken) headers['X-API-Key'] = execToken;
+    try {
+      const res = await fetch('/api/modules/exec', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ module_id: modId, department: ACTIVE_DEPT, data })
+      });
+      const out = await res.json();
+      box.textContent = (res.ok ? 'SUCCESS: ' : 'ERROR: ') + JSON.stringify(out, null, 2);
+      if (res.ok) e.target.reset();
+    } catch (err) {
+      box.textContent = 'ERROR: ' + err.message;
+    }
+  }
+
+  async function initAuthMode() {
+    try {
+      const r = await fetch('/api/auth/mode');
+      const d = await r.json();
+      if (d && d.lan_auto_auth) {
+        LAN_AUTO_AUTH = true;
+        const bar = document.getElementById('csiTokenBar');
+        if (bar) bar.style.display = 'none';
+        return;
+      }
+    } catch (_) {}
+    refreshTokenUi();
+  }
+  initAuthMode();
+  initPortal();
+</script>
+</body>
+</html>
