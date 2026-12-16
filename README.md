@@ -7,7 +7,7 @@
 
 **Self-Hosted ERPNext AI Agent, Mapped Data-Entry Portal (`/jarvis`), Hybrid Local/Cloud LLM Router, RAG Engine (`/ai`), and MCP JSON-RPC Server (`/mcp`).**
 
-Built by **Cyber Space Infocom** (`www.cyberspaceinfocom.com`) — automate ERPNext invoicing, CRM/lead sync, payment & email workflows, CSV batch imports, and AI-assisted operations with **100% local Ollama support** (plus optional Gemini / OpenAI fallback) and zero vendor lock-in.
+Built by **Cyber Space Infocom** ([www.cyberspaceinfocom.com/csi-erpnext-ai](https://www.cyberspaceinfocom.com/csi-erpnext-ai)) — automate ERPNext invoicing, CRM/lead sync, payment & email workflows, CSV batch imports, and AI-assisted operations with **100% local Ollama support** (plus optional Gemini / OpenAI fallback) and zero vendor lock-in.
 
 ---
 
