@@ -84,7 +84,7 @@ def _verify_api_token(request: Request) -> None:
         return
     expected = (os.getenv("CSI_MODULE_EXEC_TOKEN") or os.getenv("MODULE_EXEC_API_TOKEN") or "").strip()
     if not expected:
-        return
+        raise HTTPException(status_code=401, detail="API token not configured on server")
     provided = (request.headers.get("x-api-key") or "").strip()
     if not provided:
         auth = (request.headers.get("authorization") or "").strip()

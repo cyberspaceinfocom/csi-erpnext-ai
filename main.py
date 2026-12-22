@@ -1913,7 +1913,7 @@ def _verify_module_exec_token(request: _FastAPIRequest):
         return
     expected = (os.getenv("CSI_MODULE_EXEC_TOKEN") or os.getenv("MODULE_EXEC_API_TOKEN") or "").strip()
     if not expected:
-        return
+        raise _HTTPException(status_code=401, detail="Module execution token not configured on server")
     provided = (request.headers.get("x-api-key") or "").strip()
     if not provided:
         auth = (request.headers.get("authorization") or "").strip()
